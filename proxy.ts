@@ -2,6 +2,20 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
+    const { pathname, searchParams } = request.nextUrl;
+
+    // Safety net: if a login link ever lands on the home page
+    // (Supabase falls back to the Site URL when the link's address
+    // isn't on its approved list), forward it to the confirm route.
+    if (pathname === "/") {
+        if (searchParams.has("token_hash")) {
+            const confirmUrl = request.nextUrl.clone();
+            confirmUrl.pathname = "/portal/auth/confirm";
+            return NextResponse.redirect(confirmUrl);
+        }
+        return NextResponse.next();
+    }
+
     let response = NextResponse.next({ request });
 
     const supabase = createServerClient(
@@ -30,5 +44,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/portal/:path*"],
+    matcher: ["/", "/portal/:path*"],
 }

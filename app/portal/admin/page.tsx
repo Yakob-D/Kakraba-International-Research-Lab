@@ -14,8 +14,12 @@ const approveBtn =
 const rejectBtn =
   "rounded-lg border border-black/15 dark:border-white/15 px-4 py-2 text-sm font-semibold transition hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/30";
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: PageProps<"/portal/admin">) {
   await requireAdmin();
+  const { error } = await searchParams;
+  const errorMessage = typeof error === "string" ? error : null;
 
   // 1. Pending claims, with the member each one is claiming
   const { data: claims } = await supabaseAdmin
@@ -67,7 +71,25 @@ export default async function AdminPage() {
           <p className="mt-2 text-black/60 dark:text-white/60">
             Approve people before they can edit or appear on the People page.
           </p>
+          <a
+            href="/portal/admin/analytics"
+            className="mt-4 inline-block rounded-lg border border-black/15 dark:border-white/15 px-4 py-2 text-sm font-semibold transition hover:bg-black/5 dark:hover:bg-white/10"
+          >
+            Visitor analytics
+          </a>
         </header>
+
+        {errorMessage && (
+          <p
+            role="alert"
+            className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+          >
+            {errorMessage}{" "}
+            <a href="/portal/admin" className="ml-1 underline underline-offset-4">
+              Dismiss
+            </a>
+          </p>
+        )}
 
         {/* Claims */}
         <section>

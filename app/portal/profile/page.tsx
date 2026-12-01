@@ -16,7 +16,7 @@ export default async function ProfilePage() {
   const { data: member } = await supabase
     .from("members")
     .select(
-      "id, name, credential, role, category, bio, image_url, cv_url, initials, status",
+      "id, name, credential, role, category, bio, image_url, cv_url, initials, status, is_admin",
     )
     .eq("user_id", user.id)
     .maybeSingle();
@@ -60,6 +60,24 @@ export default async function ProfilePage() {
                 >
                   View People page
                 </a>
+              )}
+              {/* Only admins see these. The pages themselves also check
+                  is_admin, so hiding the buttons isn't the only protection. */}
+              {member.is_admin && (
+                <>
+                  <a
+                    href="/portal/admin"
+                    className="rounded-full border border-black/15 dark:border-white/15 px-4 py-1.5 text-sm font-semibold transition hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/30"
+                  >
+                    Admin
+                  </a>
+                  <a
+                    href="/portal/admin/analytics"
+                    className="rounded-full border border-black/15 dark:border-white/15 px-4 py-1.5 text-sm font-semibold transition hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/30"
+                  >
+                    Analytics
+                  </a>
+                </>
               )}
             </div>
           </header>

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAdmin, emailOf } from "@/app/lib/admin";
 import { emailMember, siteUrl } from "@/app/lib/mailer";
 import { supabaseAdmin } from "@/app/lib/supabase-admin";
@@ -13,9 +14,15 @@ function refresh() {
   revalidatePath("/people");
 }
 
+// Show the reason on the admin page instead of a generic server error
+function fail(message: string): never {
+  console.error("Admin action failed:", message);
+  redirect(`/portal/admin?error=${encodeURIComponent(message)}`);
+}
+
 function getId(formData: FormData) {
   const id = formData.get("id");
-  if (typeof id !== "string" || !id) throw new Error("Missing id.");
+  if (typeof id !== "string" || !id) fail("Missing id.");
   return id;
 }
 
@@ -30,7 +37,7 @@ export async function approveClaim(formData: FormData) {
     .eq("id", claimId)
     .maybeSingle();
   if (!claim || claim.status !== "pending") {
-    throw new Error("This claim is no longer pending.");
+    fail("This claim is no longer pending.");
   }
 
   // Only link if nobody has claimed this profile yet
@@ -42,12 +49,12 @@ export async function approveClaim(formData: FormData) {
     .select("id, name");
   if (linkError) {
     if (linkError.code === "23505") {
-      throw new Error("This account is already linked to another profile.");
+      fail("This account is already linked to another profile.");
     }
-    throw new Error(linkError.message);
+    fail(linkError.message);
   }
   if (!linked || linked.length === 0) {
-    throw new Error("This profile has already been claimed by someone else.");
+    fail("This profile has already been claimed by someone else.");
   }
 
   await supabaseAdmin
@@ -81,7 +88,7 @@ export async function rejectClaim(formData: FormData) {
     .eq("id", getId(formData))
     .eq("status", "pending")
     .select("user_id");
-  if (error) throw new Error(error.message);
+  if (error) fail(error.message);
 
   if (data?.[0]) {
     await emailMember(
@@ -103,7 +110,7 @@ export async function approveProfile(formData: FormData) {
     .update({ status: "published" })
     .eq("id", getId(formData))
     .select("user_id");
-  if (error) throw new Error(error.message);
+  if (error) fail(error.message);
 
   if (data?.[0]) {
     await emailMember(
@@ -126,7 +133,7 @@ export async function rejectProfile(formData: FormData) {
     .eq("id", getId(formData))
     .eq("status", "pending")
     .select("user_id");
-  if (error) throw new Error(error.message);
+  if (error) fail(error.message);
 
   if (data?.[0]) {
     await emailMember(

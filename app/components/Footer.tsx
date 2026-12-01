@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DeveloperCredit from "./DeveloperCredit";
+import CookieSettingsButton from "./CookieSettingsButton";
 
 const quickLinks = [
   { label: "Home", href: "/" },
@@ -116,6 +117,15 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} Kakraba Global Research
             Collaborative. All rights reserved.
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <Link
+              href="/privacy"
+              className="underline underline-offset-4 hover:text-black dark:hover:text-white transition-colors duration-300"
+            >
+              Privacy policy
+            </Link>
+            <CookieSettingsButton />
+          </div>
           <DeveloperCredit />
         </div>
       </div>
